@@ -112,8 +112,12 @@ async function processEvent(type: string, event: any, eventId: string) {
       await setRestaurantActive(storeId, false);
       result = "tienda desactivada en Zeku";
     } else if (type === "store.menu_refresh_request" && storeId) {
+      // Uber indica usar resource_href para leer la tienda; luego se sube el menú vigente.
+      try {
+        await getStoreDetails(storeId);
+      } catch {}
       await uploadMenu(menu, storeId);
-      result = "menú subido (PUT menus)";
+      result = "tienda leída (GET store) · menú subido (PUT menus)";
     } else if (type === "store.status.changed" && storeId) {
       let status =
         event.meta?.status ?? event.meta?.store_status ?? event.status ?? event.store_status ?? event.data?.status ?? "";

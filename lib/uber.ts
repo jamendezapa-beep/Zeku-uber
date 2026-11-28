@@ -187,8 +187,11 @@ export function authorizeUrl(redirectUri: string, state: string) {
     redirect_uri: redirectUri,
     state,
   });
-  // UBER_AUTHORIZE_BASE permite probar otra URL de login si Uber indica una distinta para sandbox.
-  return `${process.env.UBER_AUTHORIZE_BASE || AUTH_BASE}/oauth/v2/authorize?${q}`;
+  // Login del comerciante con Universal Sign-on Link (USL), como exige Uber:
+  // /oauth/v2/universal/authorize permite el flujo web y el inicio de sesión app a app.
+  // UBER_AUTHORIZE_PATH=/oauth/v2/authorize vuelve al login clásico si hiciera falta.
+  const path = process.env.UBER_AUTHORIZE_PATH || "/oauth/v2/universal/authorize";
+  return `${process.env.UBER_AUTHORIZE_BASE || AUTH_BASE}${path}?${q}`;
 }
 
 export async function exchangeCode(code: string, redirectUri: string): Promise<string> {
